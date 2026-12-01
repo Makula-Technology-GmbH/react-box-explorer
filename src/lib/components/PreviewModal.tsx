@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { BoxNode } from '../types';
 import { DEFAULT_BASE_URL } from '../api/boxClient';
 import { FileIcon } from './FileIcon';
+import { useI18n } from '../i18n/I18nContext';
 import styles from '../styles/explorer.module.css';
 
 interface PreviewModalProps {
@@ -23,6 +24,7 @@ export function PreviewModal({
   fullScreen = false,
   onClose,
 }: PreviewModalProps) {
+  const { t } = useI18n();
   const handleDownload = () => {
     // Box API download endpoint — triggers a redirect to a download URL
     const url = `${baseUrl}/files/${file.id}/content`;
@@ -73,16 +75,16 @@ export function PreviewModal({
               <button
                 className={styles.previewDownloadBtn}
                 onClick={handleDownload}
-                title="Download"
+                title={t.preview.download}
               >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
                   <path d="M8 1v9.5M8 10.5L4.5 7M8 10.5L11.5 7" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
                   <path d="M2 12v2h12v-2" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Download
+                {t.preview.download}
               </button>
             )}
-            <button className={styles.previewCloseBtn} onClick={onClose} title="Close">
+            <button className={styles.previewCloseBtn} onClick={onClose} title={t.preview.close} aria-label={t.preview.close}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M12.3 4.3L8.6 8l3.7 3.7-1 1L7.6 9l-3.7 3.7-1-1L6.6 8 2.9 4.3l1-1L7.6 7l3.7-3.7z" />
               </svg>
@@ -108,6 +110,7 @@ function BoxPreviewEmbed({
   accessToken: string;
   baseUrl: string;
 }) {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const previewInstance = useRef<any>(null);
@@ -183,7 +186,7 @@ function BoxPreviewEmbed({
       {status === 'loading' && (
         <div className={styles.loadingState} style={overlayStyle}>
           <div className={styles.loadingSpinner} />
-          <span>Loading preview...</span>
+          <span>{t.preview.loading}</span>
         </div>
       )}
       {status === 'error' && (
@@ -192,7 +195,7 @@ function BoxPreviewEmbed({
             <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm-.5 3h1v5h-1V4zm0 6h1v1h-1v-1z" />
           </svg>
           <span style={{ color: '#d32f2f' }}>
-            Failed to load preview. Check that the access token has preview permissions.
+            {t.preview.error}
           </span>
         </div>
       )}

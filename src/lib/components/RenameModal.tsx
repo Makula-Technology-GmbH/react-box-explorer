@@ -1,5 +1,6 @@
 import { Portal } from './Portal';
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 import styles from '../styles/explorer.module.css';
 
 interface RenameModalProps {
@@ -17,6 +18,7 @@ export function RenameModal({
   onSubmit,
   onCancel,
 }: RenameModalProps) {
+  const { t } = useI18n();
   const { baseName, extension } = useMemo(() => {
     const dotIndex = currentName.lastIndexOf('.');
     if (itemType === 'file' && dotIndex > 0) {
@@ -63,7 +65,7 @@ export function RenameModal({
     <div className={styles.modalOverlay} onClick={onCancel}>
       <div className={styles.modalBox} onClick={(e) => e.stopPropagation()}>
         <div className={styles.modalTitle}>
-          Rename {itemType === 'folder' ? 'Folder' : 'File'}
+          {itemType === 'folder' ? t.renameDialog.folderTitle : t.renameDialog.fileTitle}
         </div>
         <div className={styles.renameInputRow}>
           <input
@@ -73,7 +75,7 @@ export function RenameModal({
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={loading}
-            placeholder="Enter new name"
+            placeholder={t.renameDialog.placeholder}
           />
           {extension && (
             <span className={styles.renameExtension}>{extension}</span>
@@ -85,14 +87,14 @@ export function RenameModal({
             onClick={onCancel}
             disabled={loading}
           >
-            Cancel
+            {t.common.cancel}
           </button>
           <button
             className={styles.modalConfirmBtn}
             onClick={handleSubmit}
             disabled={!value.trim() || (value.trim() + extension) === currentName || loading}
           >
-            {loading ? 'Renaming...' : 'Rename'}
+            {loading ? t.renameDialog.submitting : t.renameDialog.submit}
           </button>
         </div>
       </div>

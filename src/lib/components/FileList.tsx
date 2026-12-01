@@ -6,6 +6,7 @@ import { GridItem } from './GridItem';
 import { ConfirmModal } from './ConfirmModal';
 import { RenameModal } from './RenameModal';
 import { Portal } from './Portal';
+import { useI18n } from '../i18n/I18nContext';
 import styles from '../styles/explorer.module.css';
 
 export function FileList() {
@@ -21,6 +22,7 @@ export function FileList() {
     viewMode,
     client,
   } = useBoxExplorer();
+  const { t, format, plural } = useI18n();
 
   const [contextMenu, setContextMenu] = useState<{
     x: number;
@@ -194,7 +196,7 @@ export function FileList() {
     return (
       <div className={styles.loadingState}>
         <div className={styles.loadingSpinner} />
-        <span>Loading...</span>
+        <span>{t.fileList.loading}</span>
       </div>
     );
   }
@@ -205,7 +207,7 @@ export function FileList() {
         <svg width="48" height="48" viewBox="0 0 48 48" fill="none" opacity="0.3">
           <path d="M6 8h14l4 4H42v28H6z" stroke="currentColor" strokeWidth="2" />
         </svg>
-        <p>This folder is empty</p>
+        <p>{t.fileList.empty}</p>
       </div>
     );
   }
@@ -215,7 +217,7 @@ export function FileList() {
       {hasSelection && (
         <div className={styles.selectionBar}>
           <span className={styles.selectionCount}>
-            {selectedIds.size} {selectedIds.size === 1 ? 'item' : 'items'} selected
+            {plural(t.fileList.selectedCount, selectedIds.size)}
           </span>
           {canDeleteSelected && (
             <button
@@ -225,15 +227,15 @@ export function FileList() {
               <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M5.5 0.5v1h-4v2h13v-2h-4v-1h-5zM2.5 5l1 10h9l1-10h-11zm3.5 1.5h1v7h-1v-7zm3 0h1v7h-1v-7z" />
               </svg>
-              Delete
+              {t.fileList.deleteSelected}
             </button>
           )}
           <button
             className={styles.selectionBtn}
             onClick={() => setSelectedIds(new Set())}
-            title="Clear selection"
+            title={t.fileList.clearSelectionTitle}
           >
-            Clear
+            {t.fileList.clearSelection}
           </button>
         </div>
       )}
@@ -246,11 +248,12 @@ export function FileList() {
               className={styles.headerCheckbox}
               checked={allSelected}
               onChange={handleSelectAll}
-              title={allSelected ? 'Deselect all' : 'Select all'}
+              title={allSelected ? t.fileList.deselectAll : t.fileList.selectAll}
+              aria-label={allSelected ? t.fileList.deselectAll : t.fileList.selectAll}
             />
-            <span className={styles.headerName}>Name</span>
-            <span className={styles.headerDate}>Modified</span>
-            <span className={styles.headerSize}>Size</span>
+            <span className={styles.headerName}>{t.fileList.columns.name}</span>
+            <span className={styles.headerDate}>{t.fileList.columns.modified}</span>
+            <span className={styles.headerSize}>{t.fileList.columns.size}</span>
             <span className={styles.headerActions} />
           </div>
           {items.map((item) => (
@@ -272,11 +275,12 @@ export function FileList() {
               className={styles.headerCheckbox}
               checked={allSelected}
               onChange={handleSelectAll}
-              title={allSelected ? 'Deselect all' : 'Select all'}
+              title={allSelected ? t.fileList.deselectAll : t.fileList.selectAll}
+              aria-label={allSelected ? t.fileList.deselectAll : t.fileList.selectAll}
               id="grid-select-all"
             />
             <label htmlFor="grid-select-all" className={styles.gridViewHeaderLabel}>
-              {allSelected ? 'Deselect all' : 'Select all'}
+              {allSelected ? t.fileList.deselectAll : t.fileList.selectAll}
             </label>
           </div>
           <div className={styles.gridView}>
@@ -316,7 +320,7 @@ export function FileList() {
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
                   <path d="M8 3C3 3 0.5 8 0.5 8s2.5 5 7.5 5 7.5-5 7.5-5S13 3 8 3zm0 8.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7zm0-5.5a2 2 0 100 4 2 2 0 000-4z" />
                 </svg>
-                Preview
+                {t.contextMenu.preview}
               </button>
             )}
             {showDownload && (
@@ -325,7 +329,7 @@ export function FileList() {
                   <path d="M8 1v8.5M8 9.5L4.5 6M8 9.5L11.5 6" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
                   <path d="M2 12v2h12v-2" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
                 </svg>
-                Download
+                {t.contextMenu.download}
               </button>
             )}
             {showFileDivider && <div className={styles.contextMenuDivider} />}
@@ -334,7 +338,7 @@ export function FileList() {
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
                   <path d="M12.15 1.85a2 2 0 00-2.83 0L2 9.17V13h3.83l7.32-7.32a2 2 0 000-2.83zM5.17 12H3v-2.17l6.32-6.32 2.17 2.17L5.17 12z" />
                 </svg>
-                Rename
+                {t.contextMenu.rename}
               </button>
             )}
             {showDeleteDivider && <div className={styles.contextMenuDivider} />}
@@ -346,7 +350,7 @@ export function FileList() {
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
                   <path d="M5.5 0.5v1h-4v2h13v-2h-4v-1h-5zM2.5 5l1 10h9l1-10h-11zm3.5 1.5h1v7h-1v-7zm3 0h1v7h-1v-7z" />
                 </svg>
-                Delete
+                {t.contextMenu.delete}
               </button>
             )}
           </div>
@@ -357,9 +361,12 @@ export function FileList() {
       {/* Delete confirmation modal */}
       {deletingItem && (
         <ConfirmModal
-          title={`Delete ${deletingItem.type === 'folder' ? 'Folder' : 'File'}`}
-          message={`Are you sure you want to delete "${deletingItem.name}"? ${deletingItem.type === 'folder' ? 'All contents inside this folder will also be deleted.' : 'This action cannot be undone.'}`}
-          confirmLabel="Delete"
+          title={deletingItem.type === 'folder' ? t.deleteDialog.folderTitle : t.deleteDialog.fileTitle}
+          message={format(
+            deletingItem.type === 'folder' ? t.deleteDialog.folderMessage : t.deleteDialog.fileMessage,
+            { name: deletingItem.name },
+          )}
+          confirmLabel={t.deleteDialog.confirm}
           danger
           loading={actionLoading}
           onConfirm={handleDeleteConfirm}
@@ -370,9 +377,9 @@ export function FileList() {
       {/* Batch delete confirmation modal */}
       {deletingItems.length > 0 && (
         <ConfirmModal
-          title="Delete Multiple Items"
-          message={`Are you sure you want to delete ${deletingItems.length} ${deletingItems.length === 1 ? 'item' : 'items'}? This action cannot be undone.`}
-          confirmLabel="Delete All"
+          title={t.deleteDialog.batchTitle}
+          message={plural(t.deleteDialog.batchMessage, deletingItems.length)}
+          confirmLabel={t.deleteDialog.batchConfirm}
           danger
           loading={actionLoading}
           onConfirm={handleBatchDeleteConfirm}

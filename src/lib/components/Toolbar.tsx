@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useBoxExplorer } from '../BoxExplorerProvider';
 import { UploadFilesModal, type UploadItem } from './UploadFilesModal';
+import { useI18n } from '../i18n/I18nContext';
+import { BoxUploadError } from '../api/boxClient';
 import styles from '../styles/explorer.module.css';
 
 export function Toolbar() {
@@ -17,6 +19,18 @@ export function Toolbar() {
     viewMode,
     setViewMode,
   } = useBoxExplorer();
+  const { t, format } = useI18n();
+
+  const describeUploadError = (err: Error): string => {
+    if (err instanceof BoxUploadError) {
+      if (err.code === 'cancelled') return t.uploadErrors.cancelled;
+      if (err.code === 'http') {
+        return format(t.uploadErrors.httpError, { status: err.status ?? '', details: err.details ?? '' });
+      }
+      return t.uploadErrors.failed;
+    }
+    return err.message;
+  };
 
   const [showNewFolder, setShowNewFolder] = useState(false);
   const [folderName, setFolderName] = useState('');
@@ -69,7 +83,7 @@ export function Toolbar() {
     };
     const onFileError = (ids: string[]) => (fileIndex: number, err: Error) => {
       const id = ids[fileIndex];
-      if (id) updateItemById(id, { status: 'error', error: err.message });
+      if (id) updateItemById(id, { status: 'error', error: describeUploadError(err) });
     };
 
     if (folderFiles.length > 0) {
@@ -98,7 +112,7 @@ export function Toolbar() {
     const onProgress = (_idx: number, progress: number) =>
       updateItemById(item.id, { progress });
     const onFileError = (_idx: number, err: Error) =>
-      updateItemById(item.id, { status: 'error', error: err.message });
+      updateItemById(item.id, { status: 'error', error: describeUploadError(err) });
 
     const isFolderFile = !!(item.file as any).webkitRelativePath;
     if (isFolderFile) {
@@ -155,7 +169,7 @@ export function Toolbar() {
             <path d="M14 6h-2V4h-2v2H8v2h2v2h2V8h2V6z" opacity="0.9" />
             <path d="M1 2h5l2 2h6v2h-1V5H7.5L5.5 3H2v10h6v1H1V2z" />
           </svg>
-          New Folder
+          {t.toolbar.newFolder}
         </button>
       )}
       {showUploadBtn && (
@@ -180,7 +194,7 @@ export function Toolbar() {
               <path d="M2 12v2h12v-2H2z" />
             </svg>
           )}
-          {isUploading ? 'Uploading...' : 'Upload'}
+          {isUploading ? t.toolbar.uploading : t.toolbar.upload}
         </button>
       )}
 
@@ -190,7 +204,8 @@ export function Toolbar() {
           <button
             className={`${styles.viewToggleBtn} ${viewMode === 'list' ? styles.viewToggleActive : ''}`}
             onClick={() => setViewMode('list')}
-            title="List view"
+            title={t.toolbar.listView}
+            aria-label={t.toolbar.listView}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
               <path d="M1 3h14v2H1zm0 4h14v2H1zm0 4h14v2H1z" />
@@ -199,7 +214,8 @@ export function Toolbar() {
           <button
             className={`${styles.viewToggleBtn} ${viewMode === 'grid' ? styles.viewToggleActive : ''}`}
             onClick={() => setViewMode('grid')}
-            title="Grid view"
+            title={t.toolbar.gridView}
+            aria-label={t.toolbar.gridView}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
               <path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z" />
@@ -212,6 +228,7 @@ export function Toolbar() {
         className={styles.toolbarBtn}
         onClick={refresh}
         disabled={isLoading}
+        aria-label={t.toolbar.refresh}
       >
         <svg
           width="16"
@@ -222,17 +239,17 @@ export function Toolbar() {
         >
           <path d="M13.65 2.35A7.96 7.96 0 008 0C3.58 0 .01 3.58.01 8S3.58 16 8 16c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 018 14 6 6 0 012 8a6 6 0 016-6c1.66 0 3.14.69 4.22 1.78L9 7h7V0l-2.35 2.35z" />
         </svg>
-        {isLoading ? '' : 'Refresh'}
+        {isLoading ? '' : t.toolbar.refresh}
       </button>
 
       {/* New folder inline dialog */}
       {showNewFolder && (
         <div className={styles.newFolderPopover}>
           <div className={styles.newFolderContent}>
-            <span className={styles.newFolderLabel}>New Folder</span>
+            <span className={styles.newFolderLabel}>{t.newFolder.title}</span>
             <input
               className={styles.newFolderInput}
-              placeholder="Folder name"
+              placeholder={t.newFolder.placeholder}
               value={folderName}
               onChange={(e) => setFolderName(e.target.value)}
               onKeyDown={handleFolderKeyDown}
@@ -248,14 +265,14 @@ export function Toolbar() {
                 }}
                 disabled={creating}
               >
-                Cancel
+                {t.common.cancel}
               </button>
               <button
                 className={styles.newFolderCreate}
                 onClick={handleCreateFolder}
                 disabled={!folderName.trim() || creating}
               >
-                {creating ? 'Creating...' : 'Create'}
+                {creating ? t.newFolder.creating : t.newFolder.create}
               </button>
             </div>
           </div>

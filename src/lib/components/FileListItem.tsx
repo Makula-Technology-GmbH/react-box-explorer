@@ -4,23 +4,7 @@ import { useBoxExplorer } from '../BoxExplorerProvider';
 import { FileIcon } from './FileIcon';
 import styles from '../styles/explorer.module.css';
 
-function formatSize(bytes?: number): string {
-  if (bytes == null) return '--';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
-}
-
-function formatDate(dateStr?: string): string {
-  if (!dateStr) return '--';
-  const d = new Date(dateStr);
-  return d.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
+import { useI18n } from '../i18n/I18nContext';
 
 interface FileListItemProps {
   item: BoxNode;
@@ -31,6 +15,7 @@ interface FileListItemProps {
 
 export function FileListItem({ item, onShowMenu, isSelected = false, onSelect }: FileListItemProps) {
   const { openFolder, previewFile, getPermissionsForItem, readOnly } = useBoxExplorer();
+  const { t, format, formatDate, formatSize } = useI18n();
 
   const perms = getPermissionsForItem(item.id);
   const isFile = item.type === 'file';
@@ -72,6 +57,7 @@ export function FileListItem({ item, onShowMenu, isSelected = false, onSelect }:
         checked={isSelected}
         onChange={handleCheckboxChange}
         onClick={(e) => e.stopPropagation()}
+        aria-label={format(t.fileList.selectItem, { name: item.name })}
       />
       <div className={styles.fileListItemName}>
         <FileIcon item={item} size={20} className={styles.itemIcon} />
@@ -80,13 +66,14 @@ export function FileListItem({ item, onShowMenu, isSelected = false, onSelect }:
       <div className={styles.fileListItemMeta}>
         <span className={styles.fileDate}>{formatDate(item.modifiedAt)}</span>
         <span className={styles.fileSize}>
-          {item.type === 'file' ? formatSize(item.size) : '--'}
+          {item.type === 'file' ? formatSize(item.size) : t.format.empty}
         </span>
         {hasAnyAction ? (
           <button
             className={styles.actionDotsBtn}
             onClick={handleDotsClick}
-            title="Actions"
+            title={t.fileList.actions}
+            aria-label={t.fileList.actions}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
               <circle cx="8" cy="3" r="1.5" />

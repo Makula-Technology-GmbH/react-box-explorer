@@ -1,4 +1,5 @@
 import type { BoxClient } from './api/boxClient';
+import type { DeepPartial, Translations } from './i18n/types';
 
 /** A root folder entry with its own Box access token */
 export interface FolderConfig {
@@ -63,7 +64,7 @@ export interface BoxExplorerProps {
    * when `baseUrl` is left at its default, otherwise defaults to `baseUrl`.
    */
   uploadBaseUrl?: string;
-  /** Display name for the root breadcrumb (defaults to "All Files") */
+  /** Display name for the root breadcrumb (defaults to the localized "All Files") */
   entityName?: string;
   /** If true, the file preview modal fills the entire viewport */
   fullScreenPreview?: boolean;
@@ -76,6 +77,16 @@ export interface BoxExplorerProps {
   onFilePreview?: (fileId: string, token: string) => void;
   onActionComplete?: (action: 'rename' | 'delete' | 'upload', item: BoxNode) => void;
   readOnly?: boolean;
+  /**
+   * UI language as a BCP 47 tag ("ja", "ja-JP", "de-DE", …). Matched by its
+   * language subtag against the built-in dictionaries (en, de, es, it, nl, ja);
+   * unsupported languages fall back to English. Also used for date and number
+   * formatting. When omitted, strings are English and dates/numbers use the
+   * runtime's default locale (pre-2.4 behaviour).
+   */
+  locale?: string;
+  /** Override any built-in string (deep-merged over the dictionary for `locale`). */
+  translations?: DeepPartial<Translations>;
   className?: string;
   style?: React.CSSProperties;
 }
