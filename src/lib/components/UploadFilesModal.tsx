@@ -1,5 +1,6 @@
 import { Portal } from './Portal';
 import { useRef, useState } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 import styles from '../styles/explorer.module.css';
 
 export interface UploadItem {
@@ -27,6 +28,7 @@ export function UploadFilesModal({
   uploadItems = [],
   onRetry,
 }: UploadFilesModalProps) {
+  const { t, format, plural, formatNumber } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -178,9 +180,9 @@ export function UploadFilesModal({
       >
         <div className={styles.previewHeader}>
           <div className={styles.previewHeaderInfo}>
-            <span className={styles.previewFileName}>Upload Files & Folders</span>
+            <span className={styles.previewFileName}>{t.uploadDialog.title}</span>
           </div>
-          <button className={styles.previewCloseBtn} onClick={onClose} title="Close">
+          <button className={styles.previewCloseBtn} onClick={onClose} title={t.uploadDialog.close} aria-label={t.uploadDialog.close}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
               <path d="M12.3 4.3L8.6 8l3.7 3.7-1 1L7.6 9l-3.7 3.7-1-1L6.6 8 2.9 4.3l1-1L7.6 7l3.7-3.7z" />
             </svg>
@@ -223,12 +225,13 @@ export function UploadFilesModal({
                   >
                     <div className={styles.loadingSpinner} />
                     <div style={{ fontSize: '14px', fontWeight: 600, color: '#333' }}>
-                      Scanning files...
+                      {t.uploadDialog.scanning}
                     </div>
                     {scannedCount > 0 && (
                       <div style={{ fontSize: '12px', color: '#888' }}>
-                        {scannedCount.toLocaleString()} file
-                        {scannedCount === 1 ? '' : 's'} found
+                        {plural(t.uploadDialog.filesFound, scannedCount, {
+                          count: formatNumber(scannedCount),
+                        })}
                       </div>
                     )}
                   </div>
@@ -245,10 +248,10 @@ export function UploadFilesModal({
                   <path d="M2 12v2h12v-2H2z" />
                 </svg>
                 <div style={{ marginBottom: '12px' }}>
-                  <strong style={{ fontSize: '15px' }}>Drag and drop files or folders here</strong>
+                  <strong style={{ fontSize: '15px' }}>{t.uploadDialog.dropHere}</strong>
                 </div>
                 <div style={{ fontSize: '13px', color: '#666' }}>
-                  or{' '}
+                  {t.uploadDialog.browsePrefix}
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     style={{
@@ -262,10 +265,10 @@ export function UploadFilesModal({
                       marginRight: '4px',
                     }}
                   >
-                    click here to browse
+                    {t.uploadDialog.browseLink}
                   </button>
                   <span style={{ fontSize: '13px', color: '#999' }}>
-                    (files &{' '}
+                    {t.uploadDialog.foldersPrefix}
                     <button
                       onClick={() => folderInputRef.current?.click()}
                       style={{
@@ -278,9 +281,9 @@ export function UploadFilesModal({
                         font: 'inherit',
                       }}
                     >
-                      folders
+                      {t.uploadDialog.foldersLink}
                     </button>
-                    )
+                    {t.uploadDialog.foldersSuffix}
                   </span>
                 </div>
 
@@ -296,7 +299,7 @@ export function UploadFilesModal({
                         textAlign: 'left',
                       }}
                     >
-                      Selected ({selectedFiles.length})
+                      {format(t.uploadDialog.selected, { count: selectedFiles.length })}
                     </div>
                     <div
                       style={{
@@ -332,6 +335,9 @@ export function UploadFilesModal({
                           </span>
                           <button
                             onClick={() => handleRemoveFile(index)}
+                            aria-label={format(t.uploadDialog.removeFile, {
+                              name: (file as any).webkitRelativePath || file.name,
+                            })}
                             style={{
                               background: 'none',
                               border: 'none',
@@ -364,10 +370,15 @@ export function UploadFilesModal({
                     color: '#333',
                   }}
                 >
-                  {isUploading ? 'Uploading' : 'Upload finished'} ({uploadItems.filter((i) => i.status === 'completed').length}/{uploadItems.length})
+                  {format(isUploading ? t.uploadDialog.uploadingProgress : t.uploadDialog.finishedProgress, {
+                    completed: uploadItems.filter((i) => i.status === 'completed').length,
+                    total: uploadItems.length,
+                  })}
                   {uploadItems.some((i) => i.status === 'error') && (
                     <span style={{ color: '#dc3545', marginLeft: '6px', fontWeight: 400 }}>
-                      — {uploadItems.filter((i) => i.status === 'error').length} failed
+                      {format(t.uploadDialog.failedCount, {
+                        count: uploadItems.filter((i) => i.status === 'error').length,
+                      })}
                     </span>
                   )}
                 </div>
@@ -400,7 +411,8 @@ export function UploadFilesModal({
                           <button
                             onClick={() => onRetry?.(item)}
                             disabled={!onRetry || !item.file}
-                            title={item.error ? `Retry — ${item.error}` : 'Retry'}
+                            title={item.error ? format(t.uploadDialog.retryWithError, { error: item.error }) : t.uploadDialog.retry}
+                            aria-label={t.uploadDialog.retry}
                             style={{
                               background: 'none',
                               border: 'none',
@@ -490,7 +502,7 @@ export function UploadFilesModal({
                     fontSize: '13px',
                   }}
                 >
-                  Clear
+                  {t.uploadDialog.clear}
                 </button>
               )}
               <button
@@ -504,7 +516,7 @@ export function UploadFilesModal({
                   fontSize: '13px',
                 }}
               >
-                Cancel
+                {t.uploadDialog.cancel}
               </button>
               <button
                 onClick={handleUpload}
@@ -520,7 +532,7 @@ export function UploadFilesModal({
                   fontWeight: 600,
                 }}
               >
-                Upload
+                {t.uploadDialog.upload}
               </button>
             </>
           ) : (
@@ -538,7 +550,7 @@ export function UploadFilesModal({
                 fontWeight: 600,
               }}
             >
-              Done
+              {t.uploadDialog.done}
             </button>
           )}
         </div>

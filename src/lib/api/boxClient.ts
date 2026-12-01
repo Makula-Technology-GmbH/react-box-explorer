@@ -5,6 +5,22 @@ export const DEFAULT_BASE_URL = 'https://api.box.com/2.0';
 /** Box's public upload host (used when no `uploadBaseUrl` is supplied) */
 export const DEFAULT_UPLOAD_BASE_URL = 'https://upload.box.com/api/2.0';
 
+/**
+ * Error raised by `uploadFile`. `message` keeps the historic English text;
+ * `code` lets the UI show a localized message instead.
+ */
+export class BoxUploadError extends Error {
+  constructor(
+    public readonly code: 'failed' | 'cancelled' | 'http',
+    message: string,
+    public readonly status?: number,
+    public readonly details?: string,
+  ) {
+    super(message);
+    this.name = 'BoxUploadError';
+  }
+}
+
 export interface BoxClientConfig {
   /** Base URL for Box API calls. Defaults to `https://api.box.com/2.0`. */
   baseUrl?: string;
@@ -201,16 +217,23 @@ export function createBoxClient(config: BoxClientConfig = {}) {
           onProgress?.(100);
           resolve();
         } else {
-          reject(new Error(`Box upload error ${xhr.status}: ${xhr.responseText}`));
+          reject(
+            new BoxUploadError(
+              'http',
+              `Box upload error ${xhr.status}: ${xhr.responseText}`,
+              xhr.status,
+              xhr.responseText,
+            ),
+          );
         }
       });
 
       xhr.addEventListener('error', () => {
-        reject(new Error('Upload failed'));
+        reject(new BoxUploadError('failed', 'Upload failed'));
       });
 
       xhr.addEventListener('abort', () => {
-        reject(new Error('Upload cancelled'));
+        reject(new BoxUploadError('cancelled', 'Upload cancelled'));
       });
 
       xhr.open('POST', `${UPLOAD_URL}/files/content`);

@@ -1,0 +1,118 @@
+import type { Translations } from '../types';
+
+/** English (default) */
+export const en: Translations = {
+  common: {
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    pleaseWait: 'Please wait...',
+  },
+  breadcrumbs: {
+    root: 'All Files',
+  },
+  toolbar: {
+    newFolder: 'New Folder',
+    upload: 'Upload',
+    uploading: 'Uploading...',
+    refresh: 'Refresh',
+    listView: 'List view',
+    gridView: 'Grid view',
+  },
+  newFolder: {
+    title: 'New Folder',
+    placeholder: 'Folder name',
+    create: 'Create',
+    creating: 'Creating...',
+  },
+  fileList: {
+    loading: 'Loading...',
+    empty: 'This folder is empty',
+    selectedCount: {
+      one: '{count} item selected',
+      other: '{count} items selected',
+    },
+    deleteSelected: 'Delete',
+    clearSelection: 'Clear',
+    clearSelectionTitle: 'Clear selection',
+    selectAll: 'Select all',
+    deselectAll: 'Deselect all',
+    actions: 'Actions',
+    selectItem: 'Select {name}',
+    columns: {
+      name: 'Name',
+      modified: 'Modified',
+      size: 'Size',
+    },
+  },
+  contextMenu: {
+    preview: 'Preview',
+    download: 'Download',
+    rename: 'Rename',
+    delete: 'Delete',
+  },
+  deleteDialog: {
+    fileTitle: 'Delete File',
+    folderTitle: 'Delete Folder',
+    fileMessage: 'Are you sure you want to delete "{name}"? This action cannot be undone.',
+    folderMessage:
+      'Are you sure you want to delete "{name}"? All contents inside this folder will also be deleted.',
+    confirm: 'Delete',
+    batchTitle: 'Delete Multiple Items',
+    batchMessage: {
+      one: 'Are you sure you want to delete {count} item? This action cannot be undone.',
+      other: 'Are you sure you want to delete {count} items? This action cannot be undone.',
+    },
+    batchConfirm: 'Delete All',
+  },
+  renameDialog: {
+    fileTitle: 'Rename File',
+    folderTitle: 'Rename Folder',
+    placeholder: 'Enter new name',
+    submit: 'Rename',
+    submitting: 'Renaming...',
+  },
+  uploadDialog: {
+    title: 'Upload Files & Folders',
+    close: 'Close',
+    scanning: 'Scanning files...',
+    filesFound: {
+      one: '{count} file found',
+      other: '{count} files found',
+    },
+    dropHere: 'Drag and drop files or folders here',
+    browsePrefix: 'or ',
+    browseLink: 'click here to browse',
+    foldersPrefix: '(files & ',
+    foldersLink: 'folders',
+    foldersSuffix: ')',
+    selected: 'Selected ({count})',
+    removeFile: 'Remove {name}',
+    uploadingProgress: 'Uploading ({completed}/{total})',
+    finishedProgress: 'Upload finished ({completed}/{total})',
+    failedCount: '— {count} failed',
+    retry: 'Retry',
+    retryWithError: 'Retry — {error}',
+    clear: 'Clear',
+    cancel: 'Cancel',
+    upload: 'Upload',
+    done: 'Done',
+  },
+  uploadErrors: {
+    failed: 'Upload failed',
+    cancelled: 'Upload cancelled',
+    httpError: 'Box upload error {status}: {details}',
+  },
+  preview: {
+    download: 'Download',
+    close: 'Close',
+    loading: 'Loading preview...',
+    error: 'Failed to load preview. Check that the access token has preview permissions.',
+  },
+  format: {
+    empty: '--',
+    bytes: '{size} B',
+    kilobytes: '{size} KB',
+    megabytes: '{size} MB',
+    gigabytes: '{size} GB',
+  },
+};

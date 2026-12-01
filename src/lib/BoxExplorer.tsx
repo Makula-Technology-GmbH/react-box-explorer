@@ -4,6 +4,7 @@ import { Breadcrumbs } from './components/Breadcrumbs';
 import { Toolbar } from './components/Toolbar';
 import { FileList } from './components/FileList';
 import { PreviewModal } from './components/PreviewModal';
+import { I18nProvider } from './i18n/I18nContext';
 import styles from './styles/explorer.module.css';
 
 function ExplorerInner({
@@ -81,10 +82,13 @@ export function BoxExplorer({
   onError,
   onActionComplete,
   readOnly,
+  locale,
+  translations,
   className,
   style,
 }: BoxExplorerProps) {
   return (
+    <I18nProvider locale={locale} translations={translations}>
     <BoxExplorerProvider
       folders={folders}
       baseUrl={baseUrl}
@@ -99,5 +103,6 @@ export function BoxExplorer({
     >
       <ExplorerInner height={height} className={className} style={style} />
     </BoxExplorerProvider>
+    </I18nProvider>
   );
 }

@@ -1,4 +1,5 @@
 import { Portal } from './Portal';
+import { useI18n } from '../i18n/I18nContext';
 import styles from '../styles/explorer.module.css';
 
 interface ConfirmModalProps {
@@ -14,12 +15,13 @@ interface ConfirmModalProps {
 export function ConfirmModal({
   title,
   message,
-  confirmLabel = 'Confirm',
+  confirmLabel,
   danger = false,
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
+  const { t } = useI18n();
   return (
     <Portal>
     <div className={styles.modalOverlay} onClick={onCancel}>
@@ -32,14 +34,14 @@ export function ConfirmModal({
             onClick={onCancel}
             disabled={loading}
           >
-            Cancel
+            {t.common.cancel}
           </button>
           <button
             className={danger ? styles.modalDangerBtn : styles.modalConfirmBtn}
             onClick={onConfirm}
             disabled={loading}
           >
-            {loading ? 'Please wait...' : confirmLabel}
+            {loading ? t.common.pleaseWait : confirmLabel ?? t.common.confirm}
           </button>
         </div>
       </div>

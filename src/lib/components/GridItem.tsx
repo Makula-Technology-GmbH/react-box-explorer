@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { BoxNode } from '../types';
 import { useBoxExplorer } from '../BoxExplorerProvider';
 import { FileIcon } from './FileIcon';
+import { useI18n } from '../i18n/I18nContext';
 import styles from '../styles/explorer.module.css';
 
 interface GridItemProps {
@@ -14,6 +15,7 @@ interface GridItemProps {
 export function GridItem({ item, onShowMenu, isSelected = false, onSelect }: GridItemProps) {
   const { openFolder, previewFile, getPermissionsForItem, getTokenForItem, readOnly } =
     useBoxExplorer();
+  const { t, format } = useI18n();
 
   const perms = getPermissionsForItem(item.id);
   const isFile = item.type === 'file';
@@ -51,6 +53,7 @@ export function GridItem({ item, onShowMenu, isSelected = false, onSelect }: Gri
         checked={isSelected}
         onChange={handleCheckboxChange}
         onClick={(e) => e.stopPropagation()}
+        aria-label={format(t.fileList.selectItem, { name: item.name })}
       />
       <div className={styles.gridThumbnail}>
         {isFile ? (
@@ -69,7 +72,8 @@ export function GridItem({ item, onShowMenu, isSelected = false, onSelect }: Gri
           <button
             className={styles.gridDotsBtn}
             onClick={handleDotsClick}
-            title="Actions"
+            title={t.fileList.actions}
+            aria-label={t.fileList.actions}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
               <circle cx="8" cy="3" r="1.5" />

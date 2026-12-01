@@ -15,6 +15,7 @@ A zero-dependency React component for browsing, managing, and previewing files s
 - Per-folder permissions (`canUpload`, `canCreateFolder`, `canPreview`, `canDownload`, `canDelete`)
 - Customizable root label via `entityName`
 - Read-only mode
+- Localized UI: built-in English, German, Spanish, Italian, Dutch and Japanese, plus per-string overrides
 - Zero runtime dependencies (only peer deps: `react`, `react-dom`)
 
 ## Installation
@@ -63,11 +64,13 @@ function App() {
 | `folders` | `FolderConfig[]` | *required* | Array of Box folder configurations |
 | `baseUrl` | `string` | `"https://api.box.com/2.0"` | Base URL for all Box API calls (point it at a proxy if you don't call Box directly) |
 | `uploadBaseUrl` | `string` | `"https://upload.box.com/api/2.0"` | Base URL for uploads. Falls back to `baseUrl` when `baseUrl` is customized |
-| `entityName` | `string` | `"All Files"` | Display name for the root breadcrumb |
+| `entityName` | `string` | localized `"All Files"` | Display name for the root breadcrumb |
 | `height` | `number \| string` | `500` | Height of the explorer container |
 | `readOnly` | `boolean` | `false` | Disable all write operations (upload, rename, delete, create folder) |
 | `onError` | `(error: Error) => void` | — | Called when a Box API error occurs |
 | `onActionComplete` | `(action, item) => void` | — | Called after a successful rename, delete, or upload |
+| `locale` | `string` | — (English) | UI language as a BCP 47 tag (`"ja"`, `"ja-JP"`, `"de-DE"`, …). Matched by language subtag; unsupported languages fall back to English. Also used for date/number formatting. See [Localization](#localization) |
+| `translations` | `DeepPartial<Translations>` | — | Override individual strings (deep-merged over the dictionary for `locale`) |
 | `className` | `string` | — | Additional CSS class for the container |
 | `style` | `React.CSSProperties` | — | Inline styles for the container |
 
@@ -126,6 +129,82 @@ You can display contents from multiple Box folders merged into a single view. Ea
 />
 ```
 
+## Localization
+
+All UI text (toolbar, breadcrumbs, column headers, empty/loading states, context
+menu, rename/delete/new-folder/upload dialogs, upload errors, preview states,
+tooltips and aria-labels, file size labels) comes from a typed `Translations`
+object. English is the default, so nothing changes unless you pass `locale`.
+
+Built-in languages: `en`, `de`, `es`, `it`, `nl`, `ja`.
+
+```tsx
+<BoxExplorer
+  folders={folders}
+  locale="ja-JP" // "ja" works too; unknown languages fall back to English
+/>
+```
+
+When `locale` is set, dates and file sizes are formatted with `Intl` for that
+locale (e.g. `1,5 KB` and `4. März 2026` for `de-DE`). Without it, they use the
+runtime's default locale, as in earlier versions.
+
+### Overriding strings
+
+Pass `translations` to replace any string. It is deep-merged on top of the
+dictionary picked by `locale`, so you only provide what you want to change:
+
+```tsx
+<BoxExplorer
+  folders={folders}
+  locale="de"
+  translations={{
+    toolbar: { upload: 'Dokumente hochladen' },
+    fileList: { empty: 'Noch keine Dokumente' },
+  }}
+/>
+```
+
+Strings can contain `{placeholders}` (e.g. `{name}`, `{count}`), which must be
+kept. Count-dependent strings have `one` / `other` forms, picked with
+`Intl.PluralRules` for the language:
+
+```ts
+fileList: {
+  selectedCount: { one: '{count} item selected', other: '{count} items selected' },
+}
+```
+
+To add an unsupported language, pass a complete dictionary as `translations`
+(based on `defaultTranslations`) and set `locale` so dates and numbers are
+formatted for it:
+
+```ts
+import { defaultTranslations, type Translations } from 'react-box-explorer';
+
+const fr: Translations = { ...defaultTranslations, /* … */ };
+<BoxExplorer folders={folders} locale="fr-FR" translations={fr} />;
+```
+
+Exports related to localization:
+
+```ts
+import {
+  defaultTranslations, // English
+  builtInTranslations, // { en, de, es, it, nl, ja }
+  enTranslations, deTranslations, esTranslations,
+  itTranslations, nlTranslations, jaTranslations,
+  SUPPORTED_LANGUAGES,
+  resolveLanguage,     // 'ja-JP' -> 'ja', 'fr' -> 'en'
+  getTranslations,     // (locale, overrides?) => Translations
+} from 'react-box-explorer';
+import type { Translations, DeepPartial, PluralForms, SupportedLanguage } from 'react-box-explorer';
+```
+
+Not translated: the Box Content Preview viewer itself (it loads Box's `en-US`
+SDK bundle), error messages returned by the Box API (shown as-is in the error
+banner and passed to `onError`), and file/folder names.
+
 ## Custom base URL
 
 By default every request goes straight to Box (`https://api.box.com/2.0`, and
@@ -174,6 +253,8 @@ import type {
   FolderConfig,
   BoxNode,
   ItemPermissions,
+  Translations,
+  DeepPartial,
 } from 'react-box-explorer';
 ```
 
@@ -191,6 +272,9 @@ yarn build
 
 # Type check
 yarn typecheck
+
+# Run tests (vitest + Testing Library)
+yarn test
 ```
 
 ## License

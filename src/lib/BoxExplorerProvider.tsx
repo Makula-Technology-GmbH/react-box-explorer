@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 import type { BoxExplorerContextValue, BoxExplorerProps, BoxNode } from './types';
 import { useExplorer } from './hooks/useExplorer';
+import { useI18n } from './i18n/I18nContext';
 
 const BoxExplorerContext = createContext<BoxExplorerContextValue | null>(null);
 
@@ -25,13 +26,15 @@ export function BoxExplorerProvider({
   uploadBaseUrl,
   onError,
   onActionComplete,
-  entityName = 'All Files',
+  entityName: entityNameProp,
   fullScreenPreview = false,
   allowGridView = true,
   useBoxUploader = false,
   readOnly = false,
   children,
 }: ProviderProps) {
+  const { t } = useI18n();
+  const entityName = entityNameProp ?? t.breadcrumbs.root;
   const explorer = useExplorer(folders, onError, { baseUrl, uploadBaseUrl });
   const [previewingFile, setPreviewingFile] = useState<BoxNode | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
